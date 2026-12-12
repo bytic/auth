@@ -4,7 +4,6 @@ namespace ByTIC\Auth\Services;
 
 use DateTimeZone;
 use Exception;
-use Lcobucci\Clock\SystemClock;
 use Lcobucci\JWT\Configuration;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Signer\Rsa\Sha256;
@@ -41,7 +40,7 @@ class JWTManager
         );
 
         $jwtConfiguration->setValidationConstraints(
-            new LooseValidAt(new SystemClock(new DateTimeZone(date_default_timezone_get()))),
+            new LooseValidAt(new JwtClock(new DateTimeZone(date_default_timezone_get()))),
             new SignedWith(new Sha256(), InMemory::plainText($key))
         );
 

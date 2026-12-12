@@ -22,12 +22,10 @@ class CanCreateUserProvidersTest extends AbstractTest
         $manager->shouldReceive('config')->once()->andReturnNull();
 
         $provider1 = $manager->userProvider();
-        $provider1->singleton = true;
 
         $provider2 = $manager->userProvider();
         self::assertInstanceOf(IdentifierUserProvider::class, $provider1);
-        self::assertEquals($provider1, $provider2);
-        self::assertTrue($provider2->singleton);
+        self::assertSame($provider1, $provider2);
     }
 
     public function test_userProvider_callCreateOnce()

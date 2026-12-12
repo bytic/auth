@@ -5,9 +5,11 @@ namespace ByTIC\Auth\Tests;
 use ByTIC\Auth\AuthServiceProvider;
 use ByTIC\Auth\Security\Core\UserProvider\IdentifierUserProvider;
 use Mockery;
+use Nip\Cache\Stores\Repository;
 use Nip\Config\Config;
 use Nip\Container\Container;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 /**
  * Class AbstractTest
@@ -22,6 +24,7 @@ abstract class AbstractTest extends TestCase
 
         $container->set('inflector', \Nip\Inflector\Inflector::instance());
         $container->set('config', new Config());
+        $container->set('cache.store', new Repository(new ArrayAdapter()));
     }
 
     /**

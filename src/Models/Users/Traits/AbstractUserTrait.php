@@ -69,7 +69,7 @@ trait AbstractUserTrait
         return $this->getAttribute('email');
     }
 
-    public function eraseCredentials()
+    public function eraseCredentials(): void
     {
         // TODO: Implement eraseCredentials() method.
     }

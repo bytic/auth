@@ -30,7 +30,7 @@ class BaseAuthenticator extends AbstractAuthenticator implements AuthenticationE
      */
     protected UserProviderInterface $userProvider;
 
-    public function __construct(UserProviderInterface $userProvider = null)
+    public function __construct(?UserProviderInterface $userProvider = null)
     {
         $this->userProvider = $userProvider ?? app(AuthServiceProvider::USER_PROVIDER);
     }
@@ -107,8 +107,9 @@ class BaseAuthenticator extends AbstractAuthenticator implements AuthenticationE
     /**
      * @inheritDoc
      */
-    public function start(Request $request, AuthenticationException $authException = null)
+    public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
+        return new Response('', Response::HTTP_UNAUTHORIZED);
     }
 
     /**

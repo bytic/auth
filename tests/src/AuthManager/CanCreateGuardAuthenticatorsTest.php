@@ -57,13 +57,12 @@ class CanCreateGuardAuthenticatorsTest extends AbstractTest
 //        Container::getInstance()->set('custom-authenticator', new AppCustomAuthenticator());
 
         $authenticator1 = $manager->authenticator('custom-authenticator');
-        $authenticator1->singleton = true;
 
         $authenticator2 = $manager->authenticator(AppCustomAuthenticator::class);
 
         self::assertInstanceOf(AppCustomAuthenticator::class, $authenticator1);
         self::assertInstanceOf(AppCustomAuthenticator::class, $authenticator2);
-        self::assertTrue($authenticator2->singleton);
+        self::assertSame($authenticator1, $authenticator2);
     }
 
     public function test_guardAuthenticator_fromConfig()

@@ -1,19 +1,47 @@
 {
   "name": "bytic/auth",
   "description": "Auth Classes used by ByTIC Framework",
+  "license": "MIT",
   "authors": [
     {
       "name": "Gabriel Solomon",
       "email": "hello@gabrielsolomon.ro"
     }
   ],
+  "require": {
+    "bytic/controllers": "^1.0 || ^2.0",
+    "bytic/cookie": "^1.0 || ^2.0",
+    "bytic/event-dispatcher": "^1.0 || ^2.0",
+    "bytic/helpers": "^1.0 || ^2.0",
+    "bytic/orm": "^1.0 || ^2.0",
+    "bytic/persistent-data": "^1.0 || ^2.0",
+    "lcobucci/clock": "^2.0 || ^3.0",
+    "lcobucci/jwt": "^4.1 || ^5.0",
+    "lexik/jwt-authentication-bundle": "^2.12 || ^3.0",
+    "php": "^8.2",
+    "psr/clock": "^1.0",
+    "psr/log": "^1.1 || ^2.0 || ^3.0",
+    "symfony/deprecation-contracts": "^2.5 || ^3.0",
+    "symfony/event-dispatcher-contracts": "^2.5 || ^3.0",
+    "symfony/http-foundation": "^5.3 || ^6.0 || ^7.0",
+    "symfony/security-core": "^5.3 || ^6.0 || ^7.0",
+    "symfony/security-http": "^5.3 || ^6.0 || ^7.0"
+  },
+  "require-dev": {
+    "friendsofphp/php-cs-fixer": "^3.0",
+    "mockery/mockery": "^1.6",
+    "phpstan/phpstan": "^2.0",
+    "phpunit/phpunit": "^9.6"
+  },
+  "suggest": {
+    "symfony/security-guard": "Required only for the deprecated Guard integration on Symfony 5.x."
+  },
   "autoload": {
     "psr-4": {
-      "ByTIC\\Auth\\Legacy\\": "legacy/",
       "ByTIC\\Auth\\": "src/"
     },
     "classmap": [
-      "legacy"
+      "legacy/"
     ],
     "files": [
       "src/functions/application.php"
@@ -25,29 +53,24 @@
       "ByTIC\\Auth\\Tests\\Fixtures\\": "tests/fixtures"
     }
   },
-  "require": {
-    "bytic/event-dispatcher": "^1.0|^2.0",
-    "bytic/controllers": "^1.0|^2.0",
-    "bytic/cookie": "^1.0|^2.0",
-    "bytic/helpers": "^1.0|^2.0",
-    "bytic/orm": "^1.0|^2.0",
-    "bytic/persistent-data": "^1.0|^2.0",
-    "symfony/security-core": "^5.3|^6.0|^7.0",
-    "symfony/security-guard": "^5.3|^6.0|^7.0",
-    "lexik/jwt-authentication-bundle": "^2.12",
-    "lcobucci/jwt": "^4.1|^5.0"
-  },
-  "require-dev": {
-    "bytic/phpqatools": "^1.0"
-  },
   "minimum-stability": "dev",
   "prefer-stable": true,
   "config": {
+    "sort-packages": true,
     "allow-plugins": {
       "phpstan/extension-installer": true,
       "ergebnis/composer-normalize": true,
       "dealerdirect/phpcodesniffer-composer-installer": true,
       "bytic/phpqatools": true
     }
+  },
+  "scripts": {
+    "test": "phpunit --configuration phpunit.xml.dist",
+    "test:legacy": "phpunit --configuration phpunit.xml.dist tests/src/Legacy",
+    "analyse": "phpstan analyse --no-progress",
+    "check": [
+      "@test",
+      "@analyse"
+    ]
   }
 }

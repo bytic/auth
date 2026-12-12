@@ -54,6 +54,14 @@ class AuthServiceProviderTest extends AbstractTest
     {
         $container = $this->initServiceProvider();
 
+        if (!class_exists(GuardAuthenticatorHandler::class)) {
+            self::assertTrue($container->has('auth.guard_handler'));
+            $this->expectException(\LogicException::class);
+            $this->expectExceptionMessage('The auth.guard_handler service requires symfony/security-guard.');
+            $container->get('auth.guard_handler');
+            return;
+        }
+
         $handler = $container->get('auth.guard_handler');
         self::assertInstanceOf(GuardAuthenticatorHandler::class, $handler);
     }
