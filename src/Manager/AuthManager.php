@@ -32,7 +32,7 @@ class AuthManager
         TokenStorageInterface $tokenStorage,
         EventDispatcherInterface $eventDispatcher,
         string $firewallName,
-        LoggerInterface $logger = null,
+        ?LoggerInterface $logger = null,
         bool $eraseCredentials = true,
         bool $hideUserNotFoundExceptions = true,
         array $requiredBadges = []

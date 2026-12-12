@@ -4,6 +4,7 @@ namespace ByTIC\Auth\Manager\Behaviours;
 
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Http\Authentication\ExposeSecurityLevel;
 use Symfony\Component\Security\Http\Authentication\AuthenticatorManager;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -20,7 +21,7 @@ trait HasAuthenticatorManager
     public function createManagerWith(
         ?iterable $authenticators,
         string $firewallName,
-        LoggerInterface $logger = null,
+        ?LoggerInterface $logger = null,
         bool $eraseCredentials = true,
         bool $hideUserNotFoundExceptions = true,
         array $requiredBadges = []
@@ -34,6 +35,14 @@ trait HasAuthenticatorManager
             $requiredBadges
         ) {
             $authenticators = $authenticators ?: [$this->authenticator()];
+            $securityErrors = $hideUserNotFoundExceptions;
+
+            if (class_exists(ExposeSecurityLevel::class)) {
+                $securityErrors = $hideUserNotFoundExceptions
+                    ? ExposeSecurityLevel::None
+                    : ExposeSecurityLevel::All;
+            }
+
             return new AuthenticatorManager(
                 $authenticators,
                 $this->tokenStorage,
@@ -41,7 +50,7 @@ trait HasAuthenticatorManager
                 $firewallName,
                 $logger,
                 $eraseCredentials,
-                $hideUserNotFoundExceptions,
+                $securityErrors,
                 $requiredBadges
             );
         };

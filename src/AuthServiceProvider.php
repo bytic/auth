@@ -111,6 +111,10 @@ class AuthServiceProvider extends AbstractSignatureServiceProvider
         $this->getContainer()->share(
             'auth.guard_handler',
             function () {
+                if (!class_exists(GuardAuthenticatorHandler::class)) {
+                    throw new \LogicException('The auth.guard_handler service requires symfony/security-guard.');
+                }
+
                 return new GuardAuthenticatorHandler($this->getContainer()->get('auth.token_storage'));
             }
         );

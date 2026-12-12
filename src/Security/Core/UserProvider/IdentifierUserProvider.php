@@ -46,7 +46,7 @@ class IdentifierUserProvider implements UserProviderInterface, PasswordUpgraderI
     /**
      * @inheritDoc
      */
-    public function refreshUser(UserInterface $user)
+    public function refreshUser(UserInterface $user): UserInterface
     {
 //        if (!$user instanceof User) {
             throw new UnsupportedUserException(
@@ -60,9 +60,10 @@ class IdentifierUserProvider implements UserProviderInterface, PasswordUpgraderI
     /**
      * @inheritDoc
      */
-    public function supportsClass($class)
+    public function supportsClass($class): bool
     {
 //        return User::class === $class;
+        return false;
     }
 
     /**

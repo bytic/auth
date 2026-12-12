@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+## Unreleased
+
+### Added
+
+- Preparatory compatibility for changes in Symfony's authenticator manager.
+- Composer classmap regression coverage for root-level legacy classes.
+- A GitHub Actions compatibility workflow for maintained Symfony release
+  lines.
+
+### Changed
+
+- Declared directly used Symfony components, Contracts, and PSR logging, and
+  raised the minimum PHP requirement to 8.2.
+- Replaced the development QA metapackage with direct PHPUnit, PHPStan,
+  Mockery, and PHP-CS-Fixer dependencies.
+- Allowed Lexik JWT Authentication Bundle 3.x while retaining 2.x
+  compatibility for older Symfony combinations.
+- Removed the legacy PSR-4 mapping; files in `legacy/` are loaded through
+  Composer classmap while retaining their namespaces.
+- Moved the Symfony Guard factories to `legacy/` without changing their FQCNs.
+- The Guard handler service now reports a clear error when its optional
+  Symfony Guard dependency is unavailable.
+- The legacy `AuthManager` boolean option is mapped to Symfony's
+  `ExposeSecurityLevel` enum where required.
+- Authentication entry points now return an HTTP 401 response when challenged.
+
+### Deprecated
+
+- No new runtime deprecations were introduced.
+
+### Removed
+
+- Nothing.
+
+### Fixed
+
+- Implemented the required boolean return from `IdentifierUserProvider::supportsClass()`.
+- Added return types required by current Symfony user-provider contracts.
+- Kept credential listener registration compatible with older ByTIC event
+  dispatchers and JWT validation compatible with Lcobucci clock 2.x and 3.x.
+
+### Security
+
+- No security controls were weakened.

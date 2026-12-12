@@ -5,9 +5,9 @@ namespace ByTIC\Auth\Models\Users\Traits\Authentication;
 use ByTIC\Auth\Models\Users\Resolvers\UsersResolvers;
 use ByTIC\Auth\Models\Users\Traits\AbstractUserTrait as User;
 use ByTIC\Auth\Utility\Encoder;
+use Nip\HelperBroker;
 use Nip\Http\Request;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
-use Symfony\Component\Security\Guard\Token\PostAuthenticationGuardToken;
 
 /**
  * Class AuthenticationUserTrait
@@ -28,9 +28,15 @@ use Symfony\Component\Security\Guard\Token\PostAuthenticationGuardToken;
  */
 trait AuthenticationUserTrait
 {
-    use \ByTIC\Auth\Legacy\Models\Users\AuthenticationUserTrait;
-
     protected $authenticated = false;
+
+    /**
+     * @deprecated Use getPasswordHelper() on the users manager.
+     */
+    public function getPasswordHelper()
+    {
+        return HelperBroker::instance()->getByName('Passwords');
+    }
 
     /**
      * Authenticate user from request
@@ -53,7 +59,6 @@ trait AuthenticationUserTrait
         );
 
         try {
-            /** @var PostAuthenticationGuardToken $response */
             $response = \auth()->authenticateRequest($authRequest);
 
             $token = \auth()->currentToken();

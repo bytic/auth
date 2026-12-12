@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    name: PHP ${{ matrix.php }} / Symfony ${{ matrix.symfony }} / ${{ matrix.dependencies }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.2'
+            symfony: '6.4.*'
+            dependencies: lowest
+          - php: '8.2'
+            symfony: '6.4.*'
+            dependencies: latest
+          - php: '8.2'
+            symfony: '7.4.*'
+            dependencies: latest
+          - php: '8.3'
+            symfony: '7.4.*'
+            dependencies: latest
+          - php: '8.4'
+            symfony: '7.4.*'
+            dependencies: latest
+          - php: '8.5'
+            symfony: '7.4.*'
+            dependencies: latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: sodium, mysqli, intl, zip, gd, mbstring
+          coverage: none
+          tools: composer:v2
+      - uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ runner.os }}-${{ matrix.php }}-${{ matrix.symfony }}-${{ hashFiles('composer.json') }}
+          restore-keys: composer-${{ runner.os }}-${{ matrix.php }}-
+      - name: Validate Composer configuration
+        run: composer validate --strict
+      - name: Resolve Symfony release line
+        env:
+          SYMFONY_LINE: ${{ matrix.symfony }}
+          DEPENDENCIES: ${{ matrix.dependencies }}
+        run: |
+          set --
+          if [ "$DEPENDENCIES" = 'lowest' ]; then
+            set -- --prefer-lowest --prefer-stable
+          fi
+          if [ "$SYMFONY_LINE" = '7.4.*' ]; then
+            set -- "$@" --with "symfony/type-info:$SYMFONY_LINE"
+          fi
+          for package in security-core security-http security-bundle framework-bundle http-foundation http-kernel config dependency-injection event-dispatcher password-hasher property-access cache clock console error-handler filesystem finder options-resolver process property-info psr-http-message-bridge routing security-csrf stopwatch string translation var-dumper var-exporter yaml; do
+            set -- "$@" --with "symfony/$package:$SYMFONY_LINE"
+          done
+          composer update --no-interaction --prefer-dist "$@"
+      - name: Verify resolved Symfony versions
+        env:
+          SYMFONY_LINE: ${{ matrix.symfony }}
+        run: |
+          php -r '
+          $line = substr(getenv("SYMFONY_LINE"), 0, -1);
+          $lock = json_decode(file_get_contents("composer.lock"), true, 512, JSON_THROW_ON_ERROR);
+          foreach (array_merge($lock["packages"], $lock["packages-dev"]) as $package) {
+              $name = $package["name"];
+              if (!str_starts_with($name, "symfony/") || str_contains($name, "-contracts") || str_starts_with($name, "symfony/polyfill-")) {
+                  continue;
+              }
+              echo $name, " ", $package["version"], PHP_EOL;
+              if (!str_starts_with(ltrim($package["version"], "v"), $line)) {
+                  exit(1);
+              }
+          }'
+      - name: Validate optimized PSR-4 and classmap autoloading
+        run: composer dump-autoload --optimize --strict-psr
+      - name: Validate authoritative classmap autoloading
+        run: composer dump-autoload --optimize --classmap-authoritative
+      - name: Run tests
+        run: composer test
+
+  quality:
+    name: Static analysis and security audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: sodium, mysqli, intl, zip, gd, mbstring
+          coverage: none
+          tools: composer:v2
+      - uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ runner.os }}-quality-${{ hashFiles('composer.json') }}
+          restore-keys: composer-${{ runner.os }}-
+      - name: Validate Composer configuration
+        run: composer validate --strict
+      - name: Install latest compatible dependencies
+        run: composer update --no-interaction --prefer-dist
+      - name: Run static analysis
+        run: composer analyse
+      - name: Audit dependencies
+        run: composer audit --no-interaction

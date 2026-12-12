@@ -52,12 +52,13 @@ class AbstractUsersTraitTest extends AbstractTest
 
     public function testGetCurrentFromCookie()
     {
-        $_COOKIE['users'] = '9:##########';
+        $_COOKIE['users'] = '9:' . md5('password');
         $user = \Mockery::mock(User::class)->makePartial();
-        $user->shouldReceive('checkSaltedPassword')->with('##########')->andReturn(true)->once();
         $user->id = 9;
+        $user->password = 'password';
 
         $users = \Mockery::mock(Users::class)->makePartial();
+        $user->shouldReceive('getManager')->andReturn($users);
         $users->shouldReceive('findOne')->with(9)->andReturn($user);
         $users->shouldReceive('savePersistCurrent')->with($user);
         ModelLocator::set(get_class($users), $users);

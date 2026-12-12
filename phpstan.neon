@@ -9,6 +9,21 @@ parameters:
         - src
         - tests
 
+    ignoreErrors:
+        # Existing trait setters return null despite the interface PHPDoc. Keep
+        # their behavior until a breaking release aligns the contract.
+        -
+            message: '#^Method ByTIC\\Auth\\Tests\\Fixtures\\Users\\User::(setEmail|setRoles|addRole|removeRole)\(\) should return .+ but return statement is missing\.$#'
+            path: src/Models/Users/Traits/AbstractUserTrait.php
+            count: 4
+        # These legacy application-provided symbols are not part of this package.
+        -
+            message: '#^Instantiated class User_Email_Recover not found\.$#'
+            path: src/Models/Users/Traits/AbstractUserTrait.php
+        -
+            message: '#^Function valid_email not found\.$#'
+            path: src/Models/Users/Traits/Authentication/AuthenticationUserTrait.php
+
 parametersSchema:
 
 conditionalTags:

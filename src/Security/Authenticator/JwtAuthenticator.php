@@ -59,8 +59,9 @@ class JwtAuthenticator extends AbstractAuthenticator implements AuthenticationEn
     /**
      * @inheritDoc
      */
-    public function start(Request $request, AuthenticationException $authException = null)
+    public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
+        return new Response('', Response::HTTP_UNAUTHORIZED);
     }
 
     /**
