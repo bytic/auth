@@ -12,6 +12,7 @@ use ByTIC\EventDispatcher\Dispatcher\EventDispatcher;
 use Nip\Config\Config;
 use Nip\Container\Container;
 use Nip\Records\Locator\ModelLocator;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ControllerArgumentsEvent;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
@@ -183,7 +184,7 @@ class AuthorizationTest extends AbstractTest
 
     public function test_wrong_voter()
     {
-        $this->boot(['voters' => [\ArrayObject::class]]);
+        $this->boot(['voters' => [\stdClass::class]]);
 
         $this->expectException(\InvalidArgumentException::class);
         auth()->isGranted('edit');
@@ -205,8 +206,9 @@ class AuthorizationTest extends AbstractTest
                 return $attribute === 'own';
             }
         };
-        Container::getInstance()->set('security.authorization_checker', $own);
-        $this->boot();
+        $container = Container::getInstance();
+        $container->set('security.authorization_checker', $own);
+        $this->boot([], $container);
 
         self::assertSame($own, app('security.authorization_checker'));
         self::assertSame($own, app(AuthorizationCheckerInterface::class));
@@ -215,8 +217,12 @@ class AuthorizationTest extends AbstractTest
 
     public function test_nothing_is_added_next_to_the_security_bundle()
     {
-        Container::getInstance()->setParameter('security.role_hierarchy.roles', []);
-        $this->boot();
+        $container = Container::getInstance();
+        if (!$container instanceof ContainerInterface) {
+            self::markTestSkipped('This version of bytic/container cannot load Symfony bundles.');
+        }
+        $container->setParameter('security.role_hierarchy.roles', []);
+        $this->boot([], $container);
 
         self::assertFalse(Container::getInstance()->has('security.authorization_checker'));
         self::assertFalse(app('events')->hasListeners(KernelEvents::EXCEPTION));
@@ -275,14 +281,10 @@ class AuthorizationTest extends AbstractTest
         ), KernelEvents::CONTROLLER_ARGUMENTS);
     }
 
-    protected function boot(array $authorization = []): void
+    protected function boot(array $authorization = [], ?Container $container = null): void
     {
-        $container = Container::getInstance();
-        foreach (['auth', 'auth.token_storage', 'security.token_storage'] as $id) {
-            if ($container->isBound($id)) {
-                $container->set($id, null);
-            }
-        }
+        $container = $container ?? \Nip\Container\Utility\Container::container(true);
+        $container->set('inflector', \Nip\Inflector\Inflector::instance());
         $container->set('config', new Config(['auth' => ['authorization' => $authorization]]));
         $container->set('events', new EventDispatcher());
 

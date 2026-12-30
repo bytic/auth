@@ -12,6 +12,9 @@ use ByTIC\EventDispatcher\Dispatcher\EventDispatcher;
 use Nip\Config\Config;
 use Nip\Container\ServiceProviders\Providers\AbstractSignatureServiceProvider;
 use Nip\Container\ServiceProviders\Providers\BootableServiceProviderInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpKernel\Event\ControllerArgumentsEvent;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasher;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
@@ -84,7 +87,7 @@ class AuthServiceProvider extends AbstractSignatureServiceProvider implements Bo
     public function boot()
     {
         $container = $this->getContainer();
-        if ($container->hasParameter('security.role_hierarchy.roles')) {
+        if ($container instanceof ContainerInterface && $container->hasParameter('security.role_hierarchy.roles')) {
             // Symfony's SecurityBundle is installed and does all of this
             return;
         }
@@ -100,9 +103,22 @@ class AuthServiceProvider extends AbstractSignatureServiceProvider implements Bo
                 return $container->get(self::AUTHORIZATION_CHECKER);
             });
             $events = $container->get('events');
-            // The priorities are those of Symfony
-            $events->addListener(KernelEvents::CONTROLLER_ARGUMENTS, [$listener, 'onControllerArguments'], 20);
-            $events->addListener(KernelEvents::EXCEPTION, [$listener, 'onException'], 1);
+            // The priorities are those of Symfony. Closures, because older versions of
+            // bytic/event-dispatcher do not accept [object, method].
+            $events->addListener(
+                KernelEvents::CONTROLLER_ARGUMENTS,
+                static function (ControllerArgumentsEvent $event) use ($listener) {
+                    $listener->onControllerArguments($event);
+                },
+                20
+            );
+            $events->addListener(
+                KernelEvents::EXCEPTION,
+                static function (ExceptionEvent $event) use ($listener) {
+                    $listener->onException($event);
+                },
+                1
+            );
         }
     }
 
