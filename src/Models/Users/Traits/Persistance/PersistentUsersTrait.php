@@ -14,6 +14,47 @@ trait PersistentUsersTrait
 {
     use PersistentManagerTrait {
         savePersistCurrent as private savePersistCurrentInEngines;
+        initCurrent as private initCurrentFromEngines;
+    }
+
+    /**
+     * True while the current user is read from the session or from a cookie
+     */
+    private bool $restoringCurrent = false;
+
+    protected function initCurrent()
+    {
+        $this->restoringCurrent = true;
+        try {
+            $this->initCurrentFromEngines();
+        } finally {
+            $this->restoringCurrent = false;
+        }
+    }
+
+    /**
+     * True if the current user came back with the remember-me cookie, and has not signed in since.
+     */
+    public function isCurrentRemembered(): bool
+    {
+        return !empty($_SESSION[$this->rememberedSessionKey()]);
+    }
+
+    /**
+     * Called when the current user proves who they are, for example with a password.
+     */
+    public function setCurrentRemembered(bool $remembered): void
+    {
+        if ($remembered) {
+            $_SESSION[$this->rememberedSessionKey()] = true;
+        } else {
+            unset($_SESSION[$this->rememberedSessionKey()]);
+        }
+    }
+
+    private function rememberedSessionKey(): string
+    {
+        return $this->getTable() . '.remembered';
     }
 
     /**
@@ -22,11 +63,24 @@ trait PersistentUsersTrait
      */
     public function savePersistCurrent($item)
     {
-        if (is_object($item)) {
+        if (!$this->restoringCurrent) {
+            $this->forgetTokenOfOtherUser($item);
+        }
+
+        if (!is_object($item)) {
+            $this->setCurrentRemembered(false);
+        } elseif (!$this->isInSession($item)) {
+            $this->setCurrentRemembered($this->restoringCurrent);
             $this->renewSessionIdFor($item);
         }
 
-        return $this->savePersistCurrentInEngines($item);
+        $this->savePersistCurrentInEngines($item);
+        if (!is_object($item) && $this->current === null) {
+            // Without this, getCurrent() would find the user again and undo the sign out
+            $this->current = $this->getCurrentDefault();
+        }
+
+        return $this;
     }
 
     /**
@@ -38,11 +92,37 @@ trait PersistentUsersTrait
         if (session_status() !== PHP_SESSION_ACTIVE || headers_sent()) {
             return;
         }
+        if (!$this->isInSession($item)) {
+            session_regenerate_id(true);
+        }
+    }
+
+    private function isInSession($item): bool
+    {
         $engine = $this->getPersistentDataEngine('session');
         $data = $engine ? $engine->getData() : null;
         $currentId = is_object($data) ? $data->id : ($data['id'] ?? null);
-        if ((string) $currentId !== (string) $item->id) {
-            session_regenerate_id(true);
+
+        return (string) $currentId === (string) $item->id;
+    }
+
+    /**
+     * After a sign out, or when another user of this manager becomes the current one, the token
+     * of the previous user must not give permissions any more.
+     */
+    private function forgetTokenOfOtherUser($item): void
+    {
+        if (!function_exists('app') || !app()->has('auth.token_storage')) {
+            return;
+        }
+        $storage = app('auth.token_storage');
+        $token = $storage->getToken();
+        $user = $token ? $token->getUser() : null;
+        if (!is_object($user) || !is_a($user, $this->getModel())) {
+            return;
+        }
+        if (!is_object($item) || (string) $item->id !== (string) $user->id) {
+            $storage->setToken(null);
         }
     }
 

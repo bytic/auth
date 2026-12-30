@@ -60,6 +60,17 @@ class AuthManager
     }
 
     /**
+     * Checks a permission of the current user: a role, or an attribute that a voter knows.
+     *
+     * @param mixed $attribute
+     * @param mixed $subject
+     */
+    public function isGranted($attribute, $subject = null): bool
+    {
+        return app(AuthServiceProvider::AUTHORIZATION_CHECKER)->isGranted($attribute, $subject);
+    }
+
+    /**
      * Helper to get the config values.
      *
      * @param string $key

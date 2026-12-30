@@ -33,6 +33,12 @@ jobs:
           - php: '8.5'
             symfony: '7.4.*'
             dependencies: latest
+          - php: '8.4'
+            symfony: '8.*'
+            dependencies: latest
+          - php: '8.5'
+            symfony: '8.*'
+            dependencies: latest
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -57,7 +63,7 @@ jobs:
           if [ "$DEPENDENCIES" = 'lowest' ]; then
             set -- --prefer-lowest --prefer-stable
           fi
-          if [ "$SYMFONY_LINE" = '7.4.*' ]; then
+          if [ "$SYMFONY_LINE" != '6.4.*' ]; then
             set -- "$@" --with "symfony/type-info:$SYMFONY_LINE"
           fi
           for package in security-core security-http security-bundle framework-bundle http-foundation http-kernel config dependency-injection event-dispatcher password-hasher property-access cache clock console error-handler filesystem finder options-resolver process property-info psr-http-message-bridge routing security-csrf stopwatch string translation var-dumper var-exporter yaml; do

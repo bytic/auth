@@ -43,6 +43,7 @@ trait AuthenticationUsersTrait
         if (get_class($entity) != $this->getModel()) {
             throw new \Exception("Invalid user type in token");
         }
+        $this->beforeSetCurrent($entity);
         $this->setAndSaveCurrent($entity);
     }
 
