@@ -61,6 +61,26 @@ class AbstractUsersTraitTest extends AbstractTest
     }
 
     /**
+     * A signature such as "7e5..." after the dot must not be read as the exponent of a number.
+     */
+    public function testEverySignatureIsReadBack()
+    {
+        $engine = new class() extends UserCookieEngine {
+            public function accepts($model, int $expires): bool
+            {
+                return $this->checkSaltedPassword($model, $this->sign($model, $expires));
+            }
+        };
+        $engine->setVarName('users');
+        $user = new User();
+        $user->writeData(['id' => 9, 'password' => 'password']);
+
+        for ($i = 1; $i <= 500; $i++) {
+            self::assertTrue($engine->accepts($user, time() + 100 + $i));
+        }
+    }
+
+    /**
      * @dataProvider invalidCookies
      */
     public function testInvalidCookieIsIgnored(\Closure $cookie)

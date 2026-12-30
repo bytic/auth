@@ -82,9 +82,17 @@ class UserCookieEngine extends CookiesEngine
      */
     protected function checkSaltedPassword($model, $password): bool
     {
-        $expires = (int) $password;
+        $expires = $this->expiresFrom((string) $password);
 
         return $expires >= time() && hash_equals($this->sign($model, $expires), $password);
+    }
+
+    /**
+     * Cut at the dot first: PHP reads "1798668184.7e5" as one number with an exponent.
+     */
+    private function expiresFrom(string $signed): int
+    {
+        return (int) explode('.', $signed)[0];
     }
 
     protected function sign($model, int $expires): string
@@ -106,7 +114,7 @@ class UserCookieEngine extends CookiesEngine
         $cookie = CookieJar::instance()->newCookie();
         $domain = $cookie->getDomain();
         setcookie($this->getVarName(), $data, [
-            'expires' => (int) explode(':', $data)[1],
+            'expires' => $this->expiresFrom(explode(':', $data)[1]),
             'path' => $cookie->getPath(),
             'domain' => $domain === 'localhost' ? '' : (string) $domain,
             'secure' => $cookie->isSecure(),
