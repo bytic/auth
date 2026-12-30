@@ -15,9 +15,9 @@
 - The package now declares its direct Symfony Security, HttpFoundation,
   Contracts, and PSR logging dependencies. Existing package configuration and
   the `auth()` helper do not require migration.
-- Symfony 8 cannot currently be installed with this package: required ByTIC
-  dependencies constrain Symfony components to version 7 or earlier. Those
-  upstream packages must be updated before Symfony 8 support can be claimed.
+- Symfony 8 can be installed once the required ByTIC dependencies are at
+  releases that accept it: `bytic/controllers`, `bytic/cookie`, and
+  `bytic/event-dispatcher`.
 - Symfony 7.4 and 8 require native return types on several Security contracts.
   Custom `AuthenticationEntryPointInterface::start()` implementations and
   `IdentifierUserProvider` subclasses overriding `refreshUser()` or
