@@ -141,7 +141,7 @@ trait AuthenticationUserTrait
      */
     public function generateSalt()
     {
-        $this->salt = md5(uniqid("", true));
+        $this->salt = bin2hex(random_bytes(16));
 
         return $this;
     }
@@ -191,7 +191,12 @@ trait AuthenticationUserTrait
      */
     public function generatePassword()
     {
-        $this->new_password = $this->getPasswordHelper()->generate(8, false, true, true, false);
+        $characters = 'abcdefghijklmnopqrstuvwxyz0123456789';
+        $password = '';
+        for ($i = 0; $i < 12; $i++) {
+            $password .= $characters[random_int(0, strlen($characters) - 1)];
+        }
+        $this->new_password = $password;
 
         return $this;
     }

@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+### Security
+
+- The session gets a new id when a user signs in.
+- The remember-me cookie is signed with HMAC-SHA256, expires on the server too, and is HttpOnly. Cookies
+  from earlier versions are not accepted, so remembered users sign in once more. Set `APP_SECRET`.
+- Generated passwords and salts use PHP's secure random functions. Generated passwords have 12 characters.
+
 ### Added
 
 - Symfony 8 support.
