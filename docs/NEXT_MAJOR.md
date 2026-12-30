@@ -36,7 +36,6 @@ suggestion and the Composer classmap entry only when `legacy/` is empty.
 | Legacy password-helper dependency | `src/Models/Users/Traits/Authentication/AuthenticationUserTrait.php` and `legacy/Models/Users/AuthenticationUserTraitTest.php` | A supported password helper with the same consumer-visible API | Existing model traits expose the helper to applications. | A major release migrates consumers and removes the old methods. |
 | JWT clock adapter | `legacy/JWT/JwtClock.php`; used by `src/Services/JWTManager.php` | `Lcobucci\Clock\SystemClock` from clock 3.x | JWT 4 and 5 accept different clock interfaces, and clock 2.x does not implement PSR Clock. | Supported dependency combinations no longer require clock 2.x or JWT versions that depend on it. |
 | Credential listener closure | `src/Manager/Behaviours/HasEventDispatcher.php` | Register the Symfony subscriber directly | Older ByTIC event dispatchers mishandle object subscriber callables. | Support for affected ByTIC event-dispatcher releases is dropped. |
-| Symfony 8 dependency blocker | `composer.json` | Symfony 8-compatible ByTIC dependencies | `bytic/controllers`, `bytic/cookie`, and `bytic/event-dispatcher` constrain directly or indirectly used Symfony components to version 7 or earlier. | Supported upstream releases allow Symfony 8, then resolve and test the full dependency matrix before widening the constraints. |
 
 ## Future API improvements
 

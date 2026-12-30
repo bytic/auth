@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- Symfony 8 support.
 - Preparatory compatibility for changes in Symfony's authenticator manager.
 - Composer classmap regression coverage for root-level legacy classes.
 - A GitHub Actions compatibility workflow for maintained Symfony release

@@ -6,14 +6,13 @@ Symfony Security.
 ## Requirements
 
 - PHP 8.2 or newer. Individual Symfony releases enforce their own PHP minimum.
-- Symfony Security Core and Security Http 5.3, 6.x, or 7.x.
+- Symfony Security Core and Security Http 5.3, 6.x, 7.x, or 8.x.
 - The package's ByTIC dependencies and `lcobucci/jwt`.
 
 The Symfony Guard integration is optional and is only applicable to Symfony 5.x.
 Modern installations use Symfony's authenticator system.
-Symfony 8 support is blocked by the current Symfony constraints of required
-ByTIC dependencies, including `bytic/controllers`, `bytic/cookie`, and
-`bytic/event-dispatcher`.
+Symfony 8 requires PHP 8.4 and releases of `bytic/controllers`, `bytic/cookie`,
+and `bytic/event-dispatcher` that accept it.
 
 ## Installation
 

@@ -43,16 +43,20 @@ trait HasAuthenticatorManager
                     : ExposeSecurityLevel::All;
             }
 
-            return new AuthenticatorManager(
+            $arguments = [
                 $authenticators,
                 $this->tokenStorage,
                 $this->eventDispatcher,
                 $firewallName,
                 $logger,
-                $eraseCredentials,
-                $securityErrors,
-                $requiredBadges
-            );
+            ];
+            // Symfony 8.1 removed the $eraseCredentials argument
+            $constructor = new \ReflectionMethod(AuthenticatorManager::class, '__construct');
+            if ($constructor->getParameters()[5]->getName() === 'eraseCredentials') {
+                $arguments[] = $eraseCredentials;
+            }
+
+            return new AuthenticatorManager(...[...$arguments, $securityErrors, $requiredBadges]);
         };
     }
 
