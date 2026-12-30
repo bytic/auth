@@ -2,7 +2,29 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## 2.2.0
+
+### Added
+
+- Permission checks with Symfony's authorization checker, role hierarchy and voters, configured in
+  `auth.authorization`. See the README.
+- `auth()->isGranted()`, and support for the `#[IsGranted]` attribute on controllers. The attribute did
+  nothing before.
+- Symfony 8 in the test workflow.
+
+### Fixed
+
+- After a sign out, `getCurrent()` in the same request returned the user again and saved them back in
+  the session. It returns a guest now.
+- The token of the authenticator is removed on sign out, and when another user becomes the current one.
+- `authenticateWithToken()` marks the user as authenticated in the same request too.
+
+### Changed
+
+- An `AccessDeniedException` of Symfony's security component gives a 403 response instead of a 500.
+  Listeners with a priority above 1 still get the original exception.
+
+## 2.1.0
 
 ### Security
 

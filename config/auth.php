@@ -88,4 +88,24 @@ return [
             'cost' => 12,
         ]
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authorization
+    |--------------------------------------------------------------------------
+    |
+    | users: the name of the users manager that keeps the signed in user. Use
+    |   null if only the authenticators (such as JWT) say who the user is.
+    | role_hierarchy: the roles that each role includes, for example
+    |   'ROLE_ADMIN' => ['ROLE_USER'].
+    | voters: classes or service ids of Symfony voters.
+    | strategy: affirmative, consensus, unanimous or priority.
+    |
+    */
+    'authorization' => [
+        'users' => 'users',
+        'role_hierarchy' => [],
+        'voters' => [],
+        'strategy' => 'affirmative',
+    ],
 ];

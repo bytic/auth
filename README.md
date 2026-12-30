@@ -34,6 +34,45 @@ The `auth()` helper returns the registered `ByTIC\Auth\Manager\AuthManager`.
 User models can implement `ByTIC\Auth\Users\UserInterface` and use the user
 traits provided under `ByTIC\Auth\Models\Users\Traits`.
 
+## Permissions
+
+Permissions work as in Symfony: ask for a role, or for an attribute that a
+[voter](https://symfony.com/doc/current/security/voters.html) decides about.
+
+```php
+auth()->isGranted('ROLE_ADMIN');
+auth()->isGranted('edit', $post);
+
+// In a controller that extends Nip\Controllers\AbstractController
+$this->denyAccessUnlessGranted('edit', $post);
+
+#[IsGranted('ROLE_ADMIN')]
+public function index() {}
+```
+
+The user is the one of the authenticator (a sign in or a JWT), or else the
+current user of the `users` manager. The roles come from `getRoles()` of the
+user class, which returns no roles until you override it. Denied access gives
+a 403 response.
+
+```php
+// config/auth.php
+'authorization' => [
+    'users' => 'users',                                // the manager of the signed in user
+    'role_hierarchy' => ['ROLE_ADMIN' => ['ROLE_USER']],
+    'voters' => [App\Security\PostVoter::class],       // classes or service ids
+    'strategy' => 'affirmative',                       // or consensus, unanimous, priority
+],
+```
+
+`IS_AUTHENTICATED_FULLY` is not granted to a user who came back with the
+remember-me cookie, until the next sign in with a password.
+
+The services have the ids of Symfony's SecurityBundle:
+`security.authorization_checker`, `security.token_storage` and
+`security.access.decision_manager`. An application that registers its own
+keeps them, and with SecurityBundle installed this package adds none.
+
 ## Compatibility policy
 
 Existing namespaces, service identifiers, configuration defaults, and public

@@ -82,7 +82,11 @@ trait AuthenticationUserTrait
         $this->save();
 
         $this->authenticated(true);
-        $this->getManager()->setAndSaveCurrent($this);
+        $manager = $this->getManager();
+        $manager->setAndSaveCurrent($this);
+        if (method_exists($manager, 'setCurrentRemembered')) {
+            $manager->setCurrentRemembered(false);
+        }
     }
 
     /**
