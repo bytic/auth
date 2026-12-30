@@ -63,3 +63,8 @@ targeted by the GitHub Actions compatibility workflow.
 
 See [`UPGRADE.md`](UPGRADE.md) for compatibility notes and
 [`CHANGELOG.md`](CHANGELOG.md) for unreleased changes.
+
+## Remember-me cookie
+
+The cookie is signed with the `APP_SECRET` environment variable and the stored password. Set `APP_SECRET`
+to a long random value: without it, only the stored password protects the cookie.
